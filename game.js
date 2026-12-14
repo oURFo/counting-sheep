@@ -55,7 +55,7 @@ function syncFullscreen() {
 function darkenAndSlow() {
   darkness = Math.min(100, darkness + 2);
   shade.style.opacity = darkness / 100;
-  interval = Math.min(30000, interval * 1.05);
+  interval = Math.min(30000, interval * 1.03);
   nextJump = lastJump + interval;
 }
 
