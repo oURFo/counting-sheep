@@ -25,6 +25,8 @@ let countingAnimation;
 let playing = false;
 let immersive = false;
 let aspect = 1;
+const meadowZoom = 1.24;
+const foregroundSheepSize = 3.6;
 const jumpDuration = 1600;
 const sheepInPen = [];
 const landing = { x: 21, y: 84 };
@@ -172,7 +174,7 @@ function addSheepToPen(landedAt) {
     landedAt,
     x: 3.5 + Math.random() * (rightEdge - 3.5),
     y,
-    size: 2.9 + Math.random() * .52,
+    size: 3.32 + Math.random() * .59,
     facing: Math.random() < .5 ? -1 : 1,
   });
 }
@@ -183,7 +185,7 @@ function drawSheepInPen() {
     return {
       x: landing.x + (x - landing.x) * walking,
       y: landing.y + (y - landing.y) * walking,
-      size: 3.15 + (size - 3.15) * walking,
+      size: foregroundSheepSize + (size - foregroundSheepSize) * walking,
       facing: walking < 1 ? (x > landing.x ? -1 : 1) : facing,
       phase: walking < 1 ? (elapsed - landedAt) / 115 : 0,
     };
@@ -208,6 +210,10 @@ function render() {
   for (let i = 0; i < 66; i++) {
     oval((i * 71.13) % 100, (i * 23.29) % 51, i % 7 ? .075 : .15, i % 7 ? .075 : .15, '#ffe8bd85');
   }
+  ctx.save();
+  // Zoom around the bottom-left corner so the fence still meets both edges.
+  ctx.translate(0, 100 * (1 - meadowZoom));
+  ctx.scale(meadowZoom, meadowZoom);
   landscape('#526459', 61, 46, 69);
   landscape('#485f55', 66, 76, 48);
   landscape('#344e49', 73, 59, 69);
@@ -226,15 +232,16 @@ function render() {
   const pass = Math.min(1, since / jumpDuration);
   const advance = jumps ? Math.min(1, since / jumpDuration) : 1;
   for (let i = 0; i < 6; i++) {
-    sheep(jumpStart.x + i * 6 + (1 - advance) * 6, jumpStart.y + i * 1.2, 3.1 + i * .16,
+    sheep(jumpStart.x + i * 6 + (1 - advance) * 6, jumpStart.y + i * 1.2, foregroundSheepSize + i * .16,
       advance < 1 ? elapsed / 115 : 0);
   }
   fence(fencePoints);
   if (moving) {
     sheep(jumpStart.x + (landing.x - jumpStart.x) * pass,
       jumpStart.y + (landing.y - jumpStart.y) * pass,
-      3.15, pass * 7, Math.sin(pass * Math.PI) * 8);
+      foregroundSheepSize, pass * 7, Math.sin(pass * Math.PI) * 8);
   }
+  ctx.restore();
 }
 
 function frame(now) {
