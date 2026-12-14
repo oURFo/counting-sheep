@@ -25,12 +25,9 @@ let immersive = false;
 let aspect = 1;
 const jumpDuration = 1600;
 const sheepInPen = [];
-const landing = { x: 17, y: 80 };
-const jumpStart = { x: 35, y: 78 };
-const backFence = [[12, 56], [19, 54], [30, 53.5], [44, 53.5], [60, 53.5], [73, 55], [77, 57.5], [78, 62], [77, 69], [75.5, 76], [72, 83], [70, 89], [70, 92]];
-const leftFence = [[8, 59], [7, 65], [6, 72], [6, 78], [5.5, 84], [4.5, 89]];
-const frontFence = [[4.5, 90.5], [13, 90.5], [23, 91], [35, 91.5], [47, 91.5], [59, 91.2], [68, 91.2]];
-const divider = [[6.5, 70.5], [12, 73], [17.5, 75.5], [22, 78.5], [25, 82.5], [26, 87], [25.5, 91]];
+const landing = { x: 27, y: 80 };
+const jumpStart = { x: 44, y: 78 };
+const fencePoints = [[14, 53], [20, 57.5], [28, 62.5], [32, 67], [36, 76], [37.5, 82], [37, 91]];
 
 function toggleFullscreen(enter) {
   immersive = enter;
@@ -165,10 +162,9 @@ function fence(points) {
 function addSheepToPen(landedAt) {
   const index = sheepInPen.length;
   const y = 77 + ((index * .618034 + .37) % 1) * 11.5;
-  const rightEdge = Math.min(23, 17 + (y - 77) * 1.1);
   sheepInPen.push({
     landedAt,
-    x: 8 + ((index * .754878 + .45) % 1) * (rightEdge - 8),
+    x: 6 + ((index * .754878 + .45) % 1) * 25,
     y,
   });
 }
@@ -214,8 +210,6 @@ function render() {
   for (let i = 0; i < 12; i++) {
     sheep(7 + (i * 13.7) % 88, 65 + (i * 6.3) % 10, .85 + i % 4 * .24, .4);
   }
-  fence(backFence);
-  fence(leftFence);
   drawSheepInPen();
   const since = elapsed - lastJump;
   const moving = jumps > 0 && since < jumpDuration;
@@ -225,8 +219,7 @@ function render() {
     sheep(jumpStart.x + i * 6 + (1 - advance) * 6, jumpStart.y + i * 1.2, 3.1 + i * .16,
       advance < 1 ? elapsed / 115 : 0);
   }
-  fence(divider);
-  fence(frontFence);
+  fence(fencePoints);
   if (moving) {
     sheep(jumpStart.x + (landing.x - jumpStart.x) * pass,
       jumpStart.y + (landing.y - jumpStart.y) * pass,
