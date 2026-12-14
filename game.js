@@ -25,9 +25,12 @@ let immersive = false;
 let aspect = 1;
 const jumpDuration = 1600;
 const sheepInPen = [];
-const landing = { x: 35, y: 79 };
-const backFence = [[5, 77], [8, 72], [16, 68], [27, 68], [36, 71], [41, 76]];
-const frontFence = [[41, 76], [39, 82], [31, 86], [20, 88], [10, 85], [5, 81], [5, 77]];
+const landing = { x: 17, y: 80 };
+const jumpStart = { x: 35, y: 78 };
+const backFence = [[12, 56], [19, 54], [30, 53.5], [44, 53.5], [60, 53.5], [73, 55], [77, 57.5], [78, 62], [77, 69], [75.5, 76], [72, 83], [70, 89], [70, 92]];
+const leftFence = [[8, 59], [7, 65], [6, 72], [6, 78], [5.5, 84], [4.5, 89]];
+const frontFence = [[4.5, 90.5], [13, 90.5], [23, 91], [35, 91.5], [47, 91.5], [59, 91.2], [68, 91.2]];
+const divider = [[6.5, 70.5], [12, 73], [17.5, 75.5], [22, 78.5], [25, 82.5], [26, 87], [25.5, 91]];
 
 function toggleFullscreen(enter) {
   immersive = enter;
@@ -161,12 +164,12 @@ function fence(points) {
 
 function addSheepToPen(landedAt) {
   const index = sheepInPen.length;
-  const angle = index * Math.PI * (3 - Math.sqrt(5));
-  const radius = Math.sqrt(((index * .754877666) % 1) * .85 + .1);
+  const y = 77 + ((index * .618034 + .37) % 1) * 11.5;
+  const rightEdge = Math.min(23, 17 + (y - 77) * 1.1);
   sheepInPen.push({
     landedAt,
-    x: 22 + Math.cos(angle) * radius * 13,
-    y: 78 + Math.sin(angle) * radius * 6.5,
+    x: 8 + ((index * .754878 + .45) % 1) * (rightEdge - 8),
+    y,
   });
 }
 
@@ -212,18 +215,21 @@ function render() {
     sheep(7 + (i * 13.7) % 88, 65 + (i * 6.3) % 10, .85 + i % 4 * .24, .4);
   }
   fence(backFence);
+  fence(leftFence);
   drawSheepInPen();
   const since = elapsed - lastJump;
   const moving = jumps > 0 && since < jumpDuration;
   const pass = Math.min(1, since / jumpDuration);
   const advance = jumps ? Math.min(1, since / jumpDuration) : 1;
   for (let i = 0; i < 6; i++) {
-    sheep(47 + i * 6 + (1 - advance) * 6, 77 + i * 1.2, 3.1 + i * .16,
+    sheep(jumpStart.x + i * 6 + (1 - advance) * 6, jumpStart.y + i * 1.2, 3.1 + i * .16,
       advance < 1 ? elapsed / 115 : 0);
   }
+  fence(divider);
   fence(frontFence);
   if (moving) {
-    sheep(47 + (landing.x - 47) * pass, 77 + (landing.y - 77) * pass,
+    sheep(jumpStart.x + (landing.x - jumpStart.x) * pass,
+      jumpStart.y + (landing.y - jumpStart.y) * pass,
       3.15, pass * 7, Math.sin(pass * Math.PI) * 8);
   }
 }
