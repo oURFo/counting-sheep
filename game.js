@@ -25,9 +25,9 @@ let immersive = false;
 let aspect = 1;
 const jumpDuration = 1600;
 const sheepInPen = [];
-const landing = { x: 27, y: 80 };
-const jumpStart = { x: 44, y: 78 };
-const fencePoints = [[14, 53], [20, 57.5], [28, 62.5], [32, 67], [36, 76], [37.5, 82], [37, 91]];
+const landing = { x: 21, y: 84 };
+const jumpStart = { x: 41, y: 82 };
+const fencePoints = [[-2, 70], [6, 73], [15, 76], [23, 79], [30, 84], [34, 90], [36, 97], [36, 104]];
 
 function toggleFullscreen(enter) {
   immersive = enter;
@@ -118,13 +118,13 @@ function landscape(color, top, leftSlope, rightSlope) {
   ctx.fill();
 }
 
-function sheep(x, y, size, phase = 0, height = 0) {
+function sheep(x, y, size, phase = 0, height = 0, facing = 1) {
   const scaleX = Math.min(1, 1 / aspect);
   const scaleY = Math.min(1, aspect);
   oval(x, y + size * .16 * scaleY, size * (.51 - height * .021) * scaleX, size * .13 * scaleY, '#182d3555');
   ctx.save();
   ctx.translate(x, y - height * Math.max(.65, scaleY));
-  ctx.scale(size * scaleX, size * scaleY);
+  ctx.scale(size * scaleX * facing, size * scaleY);
   ctx.lineWidth = .10;
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#433c4b';
@@ -160,26 +160,30 @@ function fence(points) {
 }
 
 function addSheepToPen(landedAt) {
-  const index = sheepInPen.length;
-  const y = 77 + ((index * .618034 + .37) % 1) * 11.5;
+  const y = 81 + Math.random() * 16;
+  const rightEdge = Math.min(32, 21 + (y - 81) * 1.1);
   sheepInPen.push({
     landedAt,
-    x: 6 + ((index * .754878 + .45) % 1) * 25,
+    x: 3.5 + Math.random() * (rightEdge - 3.5),
     y,
+    size: 2.9 + Math.random() * .52,
+    facing: Math.random() < .5 ? -1 : 1,
   });
 }
 
 function drawSheepInPen() {
-  const flock = sheepInPen.map(({ x, y, landedAt }) => {
+  const flock = sheepInPen.map(({ x, y, landedAt, size, facing }) => {
     const walking = Math.min(1, Math.max(0, (elapsed - landedAt) / 2600));
     return {
       x: landing.x + (x - landing.x) * walking,
       y: landing.y + (y - landing.y) * walking,
+      size: 3.15 + (size - 3.15) * walking,
+      facing: walking < 1 ? (x > landing.x ? -1 : 1) : facing,
       phase: walking < 1 ? (elapsed - landedAt) / 115 : 0,
     };
   });
   flock.sort((a, b) => a.y - b.y);
-  for (const member of flock) sheep(member.x, member.y, 3.15, member.phase);
+  for (const member of flock) sheep(member.x, member.y, member.size, member.phase, 0, member.facing);
 }
 
 function render() {
