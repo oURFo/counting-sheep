@@ -24,6 +24,10 @@ let playing = false;
 let immersive = false;
 let aspect = 1;
 const jumpDuration = 1600;
+const sheepInPen = [];
+const landing = { x: 35, y: 79 };
+const backFence = [[5, 77], [8, 72], [16, 68], [27, 68], [36, 71], [41, 76]];
+const frontFence = [[41, 76], [39, 82], [31, 86], [20, 88], [10, 85], [5, 81], [5, 77]];
 
 function toggleFullscreen(enter) {
   immersive = enter;
@@ -155,6 +159,30 @@ function fence(points) {
   }
 }
 
+function addSheepToPen(landedAt) {
+  const index = sheepInPen.length;
+  const angle = index * Math.PI * (3 - Math.sqrt(5));
+  const radius = Math.sqrt(((index * .754877666) % 1) * .85 + .1);
+  sheepInPen.push({
+    landedAt,
+    x: 22 + Math.cos(angle) * radius * 13,
+    y: 78 + Math.sin(angle) * radius * 6.5,
+  });
+}
+
+function drawSheepInPen() {
+  const flock = sheepInPen.map(({ x, y, landedAt }) => {
+    const walking = Math.min(1, Math.max(0, (elapsed - landedAt) / 2600));
+    return {
+      x: landing.x + (x - landing.x) * walking,
+      y: landing.y + (y - landing.y) * walking,
+      phase: walking < 1 ? (elapsed - landedAt) / 115 : 0,
+    };
+  });
+  flock.sort((a, b) => a.y - b.y);
+  for (const member of flock) sheep(member.x, member.y, 3.15, member.phase);
+}
+
 function render() {
   const sky = ctx.createLinearGradient(0, 0, 0, 65);
   sky.addColorStop(0, '#19283f');
@@ -183,26 +211,29 @@ function render() {
   for (let i = 0; i < 12; i++) {
     sheep(7 + (i * 13.7) % 88, 65 + (i * 6.3) % 10, .85 + i % 4 * .24, .4);
   }
-  fence([[10, 84], [14, 81], [21, 79], [28, 80], [35, 83]]);
+  fence(backFence);
+  drawSheepInPen();
   const since = elapsed - lastJump;
   const moving = jumps > 0 && since < jumpDuration;
   const pass = Math.min(1, since / jumpDuration);
   const advance = jumps ? Math.min(1, since / jumpDuration) : 1;
   for (let i = 0; i < 6; i++) {
-    sheep(39 + i * 7 + (1 - advance) * 7, 83 + i * .95, 3.1 + i * .16,
+    sheep(47 + i * 6 + (1 - advance) * 6, 77 + i * 1.2, 3.1 + i * .16,
       advance < 1 ? elapsed / 115 : 0);
   }
-  fence([[35, 83], [33, 87], [27, 90], [20, 90], [13, 88], [10, 84]]);
+  fence(frontFence);
   if (moving) {
-    sheep(39 - pass * 12, 83 + pass * 2, 3.15, pass * 7, Math.sin(pass * Math.PI) * 7);
-  } else if (jumps && since < 5000) {
-    sheep(27 - Math.min(1, (since - jumpDuration) / 3400) * 19, 85, 3.15, elapsed / 150);
+    sheep(47 + (landing.x - 47) * pass, 77 + (landing.y - 77) * pass,
+      3.15, pass * 7, Math.sin(pass * Math.PI) * 8);
   }
 }
 
 function frame(now) {
   if (!document.hidden && playing && previousFrame !== undefined) {
     elapsed += now - previousFrame;
+    if (jumps > sheepInPen.length && elapsed - lastJump >= jumpDuration) {
+      addSheepToPen(lastJump + jumpDuration);
+    }
     if (elapsed >= nextJump) {
       lastJump = nextJump;
       nextJump += interval;
