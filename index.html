@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#19283c">
+  <title>數綿羊</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="world">
+    <canvas id="meadow" aria-hidden="true"></canvas>
+    <section id="home" aria-labelledby="title">
+      <h1 id="title">數綿羊</h1>
+      <p>看著羊群慢慢跳過圍欄，<br>想數的時候，就輕輕按一下。</p>
+      <button id="start" class="primary">開始遊戲</button>
+    </section>
+    <section id="play" aria-label="數綿羊遊戲" hidden>
+      <output id="number" aria-live="polite"></output>
+      <button id="count" class="primary" hidden>數一隻</button>
+      <div id="shade" aria-hidden="true"></div>
+      <button id="fullscreen">取消全螢幕</button>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Microsoft JhengHei", sans-serif;
+  background: #19283c;
+  color: #ffefcc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+#world { position: fixed; inset: 0; overflow: hidden; background: #19283c; }
+#world.windowed { inset: max(.55rem, env(safe-area-inset-top)) .55rem max(.55rem, env(safe-area-inset-bottom)); border-radius: .9rem; }
+#meadow, #play, #shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+#home {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  width: min(90%, 34rem);
+  transform: translateX(-50%);
+  text-align: center;
+}
+h1 {
+  margin: 0;
+  font-family: "Noto Serif TC", "PMingLiU", serif;
+  font-size: clamp(3.6rem, 11vw, 7rem);
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-indent: .12em;
+}
+p { line-height: 1.8; margin: .8rem 0 1.6rem; color: #f6e5c8; }
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 4px; }
+.primary {
+  color: #2d362c;
+  background: #f1ddb2;
+  padding: .7rem 2.4rem;
+  border: 1px solid #fff2d6;
+  box-shadow: 0 6px 24px #101c2890;
+  font-weight: 650;
+}
+.primary:active { background: #ddc392; }
+#count {
+  position: absolute;
+  bottom: max(1.45rem, calc(env(safe-area-inset-bottom) + .8rem));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  width: min(82%, 21rem);
+  min-height: 64px;
+  font-size: 1.125rem;
+}
+#number {
+  position: absolute;
+  top: 37%;
+  width: 100%;
+  text-align: center;
+  font: 500 clamp(4rem, 17vw, 9rem)/1 Georgia, serif;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 4px 28px #19283c;
+}
+#shade { background: #000; opacity: 0; pointer-events: none; transition: opacity 1.5s linear; }
+#fullscreen {
+  position: absolute;
+  z-index: 1;
+  top: max(.7rem, env(safe-area-inset-top));
+  right: max(.7rem, env(safe-area-inset-right));
+  padding: .45rem .9rem;
+  color: #fff;
+  background: #50535a;
+  border: 1px solid #777b83;
+  font-size: .9rem;
+}
+@media (max-height: 520px) {
+  #home { top: 10%; }
+  h1 { font-size: clamp(2.5rem, 11vh, 5rem); }
+  p { margin: .45rem 0 .9rem; }
+}
