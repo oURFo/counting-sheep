@@ -18,6 +18,8 @@ let elapsed = 0;
 let previousFrame;
 let lastJump = 0;
 let nextJump = interval;
+const automaticAdjustmentInterval = 15000;
+let nextAutomaticAdjustment = automaticAdjustmentInterval;
 let jumps = 0;
 let countingAnimation;
 let playing = false;
@@ -50,6 +52,13 @@ function syncFullscreen() {
   fullButton.textContent = immersive ? '取消全螢幕' : '進入全螢幕';
 }
 
+function darkenAndSlow() {
+  darkness = Math.min(100, darkness + 2);
+  shade.style.opacity = darkness / 100;
+  interval = Math.min(30000, interval * 1.05);
+  nextJump = lastJump + interval;
+}
+
 document.addEventListener('fullscreenchange', syncFullscreen);
 document.addEventListener('webkitfullscreenchange', syncFullscreen);
 document.querySelector('#start').addEventListener('click', () => {
@@ -79,10 +88,7 @@ countButton.addEventListener('click', () => {
       const average = intervals.reduce((sum, value) => sum + value, 0) / 10;
       consecutive = gap < average ? consecutive + 1 : 0;
       if (consecutive === 3) {
-        darkness = Math.min(100, darkness + 2);
-        shade.style.opacity = darkness / 100;
-        interval = Math.min(30000, interval * 1.05);
-        nextJump = lastJump + interval;
+        darkenAndSlow();
         consecutive = 0;
       }
       intervals.shift();
@@ -242,6 +248,10 @@ function frame(now) {
       nextJump += interval;
       jumps += 1;
       countButton.hidden = false;
+    }
+    while (elapsed >= nextAutomaticAdjustment) {
+      darkenAndSlow();
+      nextAutomaticAdjustment += automaticAdjustmentInterval;
     }
     if (elapsed - lastJump >= jumpDuration) countButton.hidden = true;
   }
